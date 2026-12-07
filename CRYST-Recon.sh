@@ -93,11 +93,21 @@ echo "[+] Collecting URLs..."
 
 touch katana.txt gau.txt wayback.txt
 
-katana -list live.txt -silent -o katana.txt >/dev/null 2>&1
+echo "[+] Running Katana..."
+katana -list live.txt -silent -o katana.txt || true
 
-gau --threads 50 < subs.txt > gau.txt 2>/dev/null
+echo "[+] Running Gau..."
+gau --threads 50 < subs.txt > gau.txt 2>/dev/null || true
 
-waybackurls < subs.txt > wayback.txt
+echo "[+] Running Waybackurls..."
+
+if [ -s subs.txt ]; then
+    waybackurls < subs.txt 2> wayback-errors.txt | sort -u > wayback.txt
+else
+    echo "[!] subs.txt is empty. Skipping Wayback."
+fi
+
+echo "[+] Wayback URLs Found: $(wc -l < wayback.txt)"
 
 cat katana.txt gau.txt wayback.txt | sort -u > urls.txt
 
